@@ -9,11 +9,11 @@ export default function handler(req, res) {
 
   // POST: anty-cheat zgłasza cheatera
   if (req.method === 'POST') {
-    const { cheaterdetected } = req.body;
+    const { cheaterdetected, reason } = req.body;
     if (!cheaterdetected) return res.status(400).json({ error: 'Brak nicku' });
     global.cheaters[cheaterdetected] = {
       timestamp: Date.now(),
-      reason: req.body.reason || 'suspicious movement'
+      reason: reason || 'suspicious movement'
     };
     return res.status(200).json({ ok: true });
   }
@@ -23,8 +23,7 @@ export default function handler(req, res) {
     const { check } = req.query;
     if (!check) return res.status(400).json({ error: 'Brak check' });
     const cheater = global.cheaters[check];
-    // Ważność: 5 minut (potem wygasa)
-    const isValid = cheater && (Date.now() - cheater.timestamp < 300000);
+    const isValid = cheater && (Date.now() - cheater.timestamp < 300000); // 5 min
     return res.status(200).json({
       isCheater: isValid,
       reason: isValid ? cheater.reason : null
