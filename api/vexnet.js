@@ -23,7 +23,9 @@ export default function handler(req, res) {
     const { check } = req.query;
     if (!check) return res.status(400).json({ error: 'Brak check' });
     const cheater = global.cheaters[check];
-    const isValid = cheater && (Date.now() - cheater.timestamp < 300000); // 5 min
+    // 👇 WAŻNE: wygasanie po 10 sekundach (nie 5 minut!)
+    const TTL = 10000; // 10 sekund
+    const isValid = cheater && (Date.now() - cheater.timestamp < TTL);
     return res.status(200).json({
       isCheater: isValid,
       reason: isValid ? cheater.reason : null
